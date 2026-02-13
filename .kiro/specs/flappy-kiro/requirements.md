@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Flappy Kiro is a retro browser-based endless scroller game where players guide a ghost character through obstacles. Inspired by classic endless runner mechanics, the game features simple one-button controls, gravity-based physics, and score tracking. The game uses existing sprite and sound assets to create an engaging, arcade-style experience.
+Flappy Kiro is a retro desktop endless scroller game where players guide a ghost character through obstacles. Inspired by classic endless runner mechanics, the game features simple one-button controls, gravity-based physics, and score tracking. The game uses existing sprite and sound assets to create an engaging, arcade-style experience built with Python and Pygame.
 
 ## Glossary
 
@@ -10,11 +10,11 @@ Flappy Kiro is a retro browser-based endless scroller game where players guide a
 - **Ghost_Character**: The player-controlled sprite that responds to input and gravity
 - **Pipe_Obstacle**: Green pipes extending from top and bottom of the screen that the player must navigate through
 - **Game_State**: The current state of the game (menu, playing, game over)
-- **Score_System**: The system tracking current score and high score
+- **Score_System**: The system tracking current score and high score with JSON file persistence
 - **Physics_Engine**: The system handling gravity, collision detection, and movement
-- **Input_Handler**: The system processing mouse clicks and keyboard input
-- **Audio_Manager**: The system managing sound effect playback
-- **Canvas_Renderer**: The HTML5 Canvas-based rendering system
+- **Input_Handler**: The system processing mouse clicks and keyboard input via Pygame events
+- **Audio_Manager**: The system managing sound effect playback using Pygame mixer
+- **Pygame_Renderer**: The Pygame-based rendering system
 
 ## Requirements
 
@@ -65,7 +65,7 @@ Flappy Kiro is a retro browser-based endless scroller game where players guide a
 2. THE Score_System SHALL display the current score during gameplay
 3. THE Score_System SHALL maintain a high score across game sessions
 4. WHEN the current score exceeds the high score, THE Score_System SHALL update the high score
-5. THE Score_System SHALL persist the high score using browser local storage
+5. THE Score_System SHALL persist the high score using JSON file storage
 6. WHEN the game ends, THE Score_System SHALL display both current score and high score
 
 ### Requirement 5: Game State Management
@@ -87,13 +87,13 @@ Flappy Kiro is a retro browser-based endless scroller game where players guide a
 
 #### Acceptance Criteria
 
-1. THE Canvas_Renderer SHALL render the game using HTML5 Canvas
-2. THE Canvas_Renderer SHALL use a light blue background color
-3. THE Canvas_Renderer SHALL render the Ghost_Character sprite at its current position
-4. THE Canvas_Renderer SHALL render all active Pipe_Obstacle objects as green rectangles
-5. THE Canvas_Renderer SHALL render the score display at the bottom of the screen
-6. THE Canvas_Renderer SHALL maintain a consistent frame rate of at least 30 frames per second
-7. THE Canvas_Renderer SHALL scale graphics appropriately for the canvas size
+1. THE Pygame_Renderer SHALL render the game using Pygame display surface
+2. THE Pygame_Renderer SHALL use a light blue background color
+3. THE Pygame_Renderer SHALL render the Ghost_Character sprite at its current position
+4. THE Pygame_Renderer SHALL render all active Pipe_Obstacle objects as green rectangles
+5. THE Pygame_Renderer SHALL render the score display at the bottom of the screen
+6. THE Pygame_Renderer SHALL maintain a consistent frame rate of at least 30 frames per second
+7. THE Pygame_Renderer SHALL scale graphics appropriately for the display size
 
 ### Requirement 7: Input Handling
 
@@ -101,11 +101,11 @@ Flappy Kiro is a retro browser-based endless scroller game where players guide a
 
 #### Acceptance Criteria
 
-1. WHEN the player clicks anywhere on the canvas, THE Input_Handler SHALL trigger a jump action
+1. WHEN the player clicks anywhere in the game window, THE Input_Handler SHALL trigger a jump action
 2. WHEN the player presses the spacebar, THE Input_Handler SHALL trigger a jump action
 3. WHEN the player presses the up arrow key, THE Input_Handler SHALL trigger a jump action
 4. THE Input_Handler SHALL prevent multiple jumps from a single sustained key press
-5. THE Input_Handler SHALL work consistently across different browsers
+5. THE Input_Handler SHALL work consistently across different operating systems
 
 ### Requirement 8: Audio Management
 
@@ -117,16 +117,16 @@ Flappy Kiro is a retro browser-based endless scroller game where players guide a
 2. WHEN the game transitions to game over state, THE Audio_Manager SHALL play assets/game_over.wav
 3. THE Audio_Manager SHALL handle cases where audio files fail to load gracefully
 4. THE Audio_Manager SHALL not block game execution while loading or playing sounds
-5. THE Audio_Manager SHALL support browser autoplay policies
+5. THE Audio_Manager SHALL use Pygame mixer for audio playback
 
-### Requirement 9: Browser Compatibility
+### Requirement 9: Platform Compatibility
 
-**User Story:** As a player, I want the game to work in my browser, so that I can play without installing additional software.
+**User Story:** As a player, I want the game to work on my computer, so that I can play without compatibility issues.
 
 #### Acceptance Criteria
 
-1. THE Game_Engine SHALL run in modern web browsers supporting HTML5 Canvas
-2. THE Game_Engine SHALL work in Chrome, Firefox, Safari, and Edge browsers
-3. THE Game_Engine SHALL handle browser window resize events appropriately
-4. THE Game_Engine SHALL provide a single HTML file as the entry point
+1. THE Game_Engine SHALL run on systems with Python 3.8 or higher and Pygame installed
+2. THE Game_Engine SHALL work on Windows, macOS, and Linux operating systems
+3. THE Game_Engine SHALL handle window close events appropriately
+4. THE Game_Engine SHALL provide a Python script as the entry point
 5. THE Game_Engine SHALL load all assets from the assets/ directory

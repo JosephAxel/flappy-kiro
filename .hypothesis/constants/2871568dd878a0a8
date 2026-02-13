@@ -1,0 +1,4 @@
+# file: D:\Project KIRO Workshop\game_state_manager.py
+# hypothesis_version: 6.151.6
+
+['GAME_OVER', 'PLAYING', 'START']

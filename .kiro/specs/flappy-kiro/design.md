@@ -2,7 +2,7 @@
 
 ## Overview
 
-Flappy Kiro is implemented as a single-page browser application using HTML5 Canvas for rendering and vanilla JavaScript for game logic. The architecture follows a game loop pattern with clear separation between game state management, physics simulation, rendering, and input handling. The design prioritizes simplicity and maintainability while ensuring smooth 60 FPS gameplay.
+Flappy Kiro is implemented as a desktop application using Python with Pygame for rendering and game logic. The architecture follows a game loop pattern with clear separation between game state management, physics simulation, rendering, and input handling. The design prioritizes simplicity and maintainability while ensuring smooth 60 FPS gameplay.
 
 The game uses a component-based architecture where each major system (physics, rendering, audio, input) operates independently but communicates through a central game state object. This allows for easy testing and modification of individual systems without affecting others.
 
@@ -12,13 +12,13 @@ The game uses a component-based architecture where each major system (physics, r
 
 ```mermaid
 graph TD
-    A[HTML Entry Point] --> B[Game Engine]
+    A[Python Main Entry] --> B[Game Engine]
     B --> C[Game State Manager]
     B --> D[Game Loop]
     D --> E[Input Handler]
     D --> F[Physics Engine]
     D --> G[Collision Detector]
-    D --> H[Canvas Renderer]
+    D --> H[Pygame Renderer]
     D --> I[Audio Manager]
     C --> J[Score System]
     F --> K[Ghost Character]
@@ -29,12 +29,12 @@ graph TD
 
 1. **Game Engine**: Initializes all systems, manages the main game loop, coordinates updates
 2. **Game State Manager**: Tracks current game state (START, PLAYING, GAME_OVER), handles state transitions
-3. **Input Handler**: Captures and processes mouse clicks and keyboard events
+3. **Input Handler**: Captures and processes mouse clicks and keyboard events using Pygame event system
 4. **Physics Engine**: Updates positions based on velocity and gravity, manages game physics constants
 5. **Collision Detector**: Checks for intersections between ghost and pipes/boundaries
-6. **Canvas Renderer**: Draws all game elements to the HTML5 canvas
-7. **Audio Manager**: Loads and plays sound effects
-8. **Score System**: Tracks current score, manages high score persistence
+6. **Pygame Renderer**: Draws all game elements to the Pygame display surface
+7. **Audio Manager**: Loads and plays sound effects using Pygame mixer
+8. **Score System**: Tracks current score, manages high score persistence to JSON file
 9. **Ghost Character**: Represents player character with position, velocity, and sprite
 10. **Pipe Manager**: Generates, updates, and removes pipe obstacles
 
@@ -44,67 +44,118 @@ graph TD
 
 The Game Engine is the central coordinator that initializes all systems and runs the main game loop.
 
-```javascript
-class GameEngine {
-  constructor(canvasId)
-  init()
-  start()
-  gameLoop(timestamp)
-  update(deltaTime)
-  render()
-  reset()
-}
+```python
+class GameEngine:
+    def __init__(self, width: int, height: int):
+        """Initialize game engine with display dimensions."""
+        pass
+    
+    def init(self) -> None:
+        """Initialize Pygame, load assets, set up event handlers."""
+        pass
+    
+    def start(self) -> None:
+        """Start the main game loop."""
+        pass
+    
+    def game_loop(self) -> None:
+        """Main loop using Pygame clock for smooth 60 FPS."""
+        pass
+    
+    def update(self, delta_time: float) -> None:
+        """Update all game systems based on elapsed time."""
+        pass
+    
+    def render(self) -> None:
+        """Delegate rendering to Pygame Renderer."""
+        pass
+    
+    def reset(self) -> None:
+        """Reset game state for new game."""
+        pass
 ```
 
 **Key Methods:**
-- `init()`: Initializes canvas, loads assets, sets up event listeners
-- `gameLoop(timestamp)`: Main loop using requestAnimationFrame for smooth 60 FPS
-- `update(deltaTime)`: Updates all game systems based on elapsed time
-- `render()`: Delegates rendering to Canvas Renderer
+- `init()`: Initializes Pygame, creates display surface, loads assets
+- `game_loop()`: Main loop using pygame.time.Clock for smooth 60 FPS
+- `update(delta_time)`: Updates all game systems based on elapsed time in seconds
+- `render()`: Delegates rendering to Pygame Renderer
 - `reset()`: Resets game state for new game
 
 ### Game State Manager
 
 Manages the three game states and transitions between them.
 
-```javascript
-class GameStateManager {
-  constructor()
-  getState()
-  setState(newState)
-  isPlaying()
-  isGameOver()
-  isStart()
-}
+```python
+from enum import Enum
 
-// States enum
-const GameState = {
-  START: 'START',
-  PLAYING: 'PLAYING',
-  GAME_OVER: 'GAME_OVER'
-}
+class GameState(Enum):
+    """Game state enumeration."""
+    START = "START"
+    PLAYING = "PLAYING"
+    GAME_OVER = "GAME_OVER"
+
+class GameStateManager:
+    def __init__(self):
+        """Initialize state manager with START state."""
+        pass
+    
+    def get_state(self) -> GameState:
+        """Get current game state."""
+        pass
+    
+    def set_state(self, new_state: GameState) -> None:
+        """Set new game state."""
+        pass
+    
+    def is_playing(self) -> bool:
+        """Check if game is in PLAYING state."""
+        pass
+    
+    def is_game_over(self) -> bool:
+        """Check if game is in GAME_OVER state."""
+        pass
+    
+    def is_start(self) -> bool:
+        """Check if game is in START state."""
+        pass
 ```
 
 ### Ghost Character
 
 Represents the player-controlled character with physics properties.
 
-```javascript
-class Ghost {
-  constructor(x, y, sprite)
-  jump()
-  update(deltaTime, gravity)
-  reset()
-  getBounds()
-}
+```python
+import pygame
+
+class Ghost:
+    def __init__(self, x: float, y: float, sprite: pygame.Surface):
+        """Initialize ghost with position and sprite."""
+        pass
+    
+    def jump(self) -> None:
+        """Apply jump velocity to ghost."""
+        pass
+    
+    def update(self, delta_time: float, gravity: float) -> None:
+        """Update ghost position and velocity based on physics."""
+        pass
+    
+    def reset(self) -> None:
+        """Reset ghost to initial state."""
+        pass
+    
+    def get_bounds(self) -> pygame.Rect:
+        """Get bounding rectangle for collision detection."""
+        pass
 ```
 
 **Properties:**
-- `x, y`: Current position
-- `velocityY`: Vertical velocity
-- `sprite`: Image object for ghosty.png
+- `x, y`: Current position (floats for smooth movement)
+- `velocity_y`: Vertical velocity
+- `sprite`: pygame.Surface object for ghosty.png
 - `width, height`: Sprite dimensions
-- `rotation`: Current rotation angle for visual feedback
+- `rotation`: Current rotation angle in degrees for visual feedback
 
 **Physics Constants:**
 - Jump velocity: -8 pixels/frame
@@ -115,24 +166,59 @@ class Ghost {
 
 Manages the generation, movement, and removal of pipe obstacles.
 
-```javascript
-class PipeManager {
-  constructor(canvasWidth, canvasHeight)
-  update(deltaTime, scrollSpeed)
-  generatePipe()
-  removePipe(pipe)
-  getPipes()
-  reset()
-  shouldGeneratePipe()
-}
+```python
+from typing import List
+import pygame
 
-class Pipe {
-  constructor(x, gapY, gapHeight, canvasHeight)
-  update(scrollSpeed)
-  isOffScreen()
-  getBounds()
-  isPassed(ghostX)
-}
+class Pipe:
+    def __init__(self, x: float, gap_y: float, gap_height: float, canvas_height: int):
+        """Initialize pipe with position and gap parameters."""
+        pass
+    
+    def update(self, scroll_speed: float) -> None:
+        """Move pipe left by scroll speed."""
+        pass
+    
+    def is_off_screen(self) -> bool:
+        """Check if pipe has moved off the left edge."""
+        pass
+    
+    def get_bounds(self) -> tuple[pygame.Rect, pygame.Rect]:
+        """Get bounding rectangles for top and bottom pipe sections."""
+        pass
+    
+    def is_passed(self, ghost_x: float) -> bool:
+        """Check if ghost has passed this pipe."""
+        pass
+
+class PipeManager:
+    def __init__(self, canvas_width: int, canvas_height: int):
+        """Initialize pipe manager with canvas dimensions."""
+        pass
+    
+    def update(self, delta_time: float, scroll_speed: float) -> None:
+        """Update all pipes and generate new ones as needed."""
+        pass
+    
+    def generate_pipe(self) -> None:
+        """Generate a new pipe at the right edge."""
+        pass
+    
+    def remove_pipe(self, pipe: Pipe) -> None:
+        """Remove a pipe from the active list."""
+        pass
+    
+    def get_pipes(self) -> List[Pipe]:
+        """Get list of active pipes."""
+        pass
+    
+    def reset(self) -> None:
+        """Clear all pipes."""
+        pass
+    
+    def should_generate_pipe(self) -> bool:
+        """Check if it's time to generate a new pipe."""
+        pass
 ```
 
 **Pipe Generation Logic:**
@@ -146,13 +232,23 @@ class Pipe {
 
 Handles all physics calculations including gravity, velocity, and movement.
 
-```javascript
-class PhysicsEngine {
-  constructor(gravity)
-  applyGravity(entity, deltaTime)
-  updatePosition(entity, deltaTime)
-  clampVelocity(entity, maxVelocity)
-}
+```python
+class PhysicsEngine:
+    def __init__(self, gravity: float):
+        """Initialize physics engine with gravity constant."""
+        pass
+    
+    def apply_gravity(self, entity: Ghost, delta_time: float) -> None:
+        """Apply gravity to entity's velocity."""
+        pass
+    
+    def update_position(self, entity: Ghost, delta_time: float) -> None:
+        """Update entity position based on velocity."""
+        pass
+    
+    def clamp_velocity(self, entity: Ghost, max_velocity: float) -> None:
+        """Clamp entity velocity to maximum value."""
+        pass
 ```
 
 **Constants:**
@@ -164,158 +260,247 @@ class PhysicsEngine {
 
 Performs bounding box collision detection between ghost and obstacles.
 
-```javascript
-class CollisionDetector {
-  checkPipeCollision(ghost, pipes)
-  checkBoundaryCollision(ghost, canvasHeight)
-  rectanglesIntersect(rect1, rect2)
-}
+```python
+from typing import List
+import pygame
+
+class CollisionDetector:
+    def check_pipe_collision(self, ghost: Ghost, pipes: List[Pipe]) -> bool:
+        """Check if ghost collides with any pipe."""
+        pass
+    
+    def check_boundary_collision(self, ghost: Ghost, canvas_height: int) -> bool:
+        """Check if ghost collides with top or bottom boundary."""
+        pass
+    
+    def rectangles_intersect(self, rect1: pygame.Rect, rect2: pygame.Rect) -> bool:
+        """Check if two rectangles intersect."""
+        pass
 ```
 
 **Collision Detection:**
-- Uses axis-aligned bounding box (AABB) collision
+- Uses axis-aligned bounding box (AABB) collision via pygame.Rect.colliderect()
 - Checks ghost against all active pipes
-- Checks ghost against top (y < 0) and bottom (y > canvasHeight) boundaries
+- Checks ghost against top (y < 0) and bottom (y > canvas_height) boundaries
 
-### Canvas Renderer
+### Pygame Renderer
 
-Handles all drawing operations to the HTML5 canvas.
+Handles all drawing operations to the Pygame display surface.
 
-```javascript
-class CanvasRenderer {
-  constructor(canvas, context)
-  clear()
-  drawBackground()
-  drawGhost(ghost)
-  drawPipes(pipes)
-  drawScore(score, highScore)
-  drawStartScreen()
-  drawGameOverScreen(score, highScore)
-}
+```python
+from typing import List
+import pygame
+
+class PygameRenderer:
+    def __init__(self, screen: pygame.Surface):
+        """Initialize renderer with Pygame display surface."""
+        pass
+    
+    def clear(self) -> None:
+        """Clear the screen with background color."""
+        pass
+    
+    def draw_background(self) -> None:
+        """Draw the background."""
+        pass
+    
+    def draw_ghost(self, ghost: Ghost) -> None:
+        """Draw the ghost character with rotation."""
+        pass
+    
+    def draw_pipes(self, pipes: List[Pipe]) -> None:
+        """Draw all active pipes."""
+        pass
+    
+    def draw_score(self, score: int, high_score: int) -> None:
+        """Draw current score and high score."""
+        pass
+    
+    def draw_start_screen(self) -> None:
+        """Draw the start screen with instructions."""
+        pass
+    
+    def draw_game_over_screen(self, score: int, high_score: int) -> None:
+        """Draw the game over screen with scores."""
+        pass
 ```
 
 **Rendering Details:**
-- Background: Light blue (#87CEEB)
-- Pipes: Green (#4CAF50) rectangles
+- Background: Light blue (RGB: 135, 206, 235)
+- Pipes: Green (RGB: 76, 175, 80) rectangles
 - Score: White text at bottom center
-- Ghost: Rendered with slight rotation based on velocity
-- All text uses monospace font for retro aesthetic
+- Ghost: Rendered with slight rotation based on velocity using pygame.transform.rotate()
+- All text uses monospace font (pygame.font.SysFont) for retro aesthetic
 
 ### Audio Manager
 
-Manages loading and playback of sound effects.
+Manages loading and playback of sound effects using Pygame mixer.
 
-```javascript
-class AudioManager {
-  constructor()
-  loadSound(name, path)
-  playSound(name)
-  init()
-}
+```python
+import pygame
+
+class AudioManager:
+    def __init__(self):
+        """Initialize audio manager and Pygame mixer."""
+        pass
+    
+    def load_sound(self, name: str, path: str) -> None:
+        """Load a sound effect from file."""
+        pass
+    
+    def play_sound(self, name: str) -> None:
+        """Play a loaded sound effect."""
+        pass
+    
+    def init(self) -> None:
+        """Initialize Pygame mixer."""
+        pass
 ```
 
 **Sound Effects:**
 - Jump: assets/jump.wav (played on every jump)
 - Game Over: assets/game_over.wav (played on collision)
 
-**Browser Compatibility:**
-- Handles autoplay policy by initializing audio on first user interaction
-- Gracefully handles audio loading failures
-- Uses HTML5 Audio API
+**Implementation Details:**
+- Uses pygame.mixer for audio playback
+- Handles audio loading failures gracefully
+- Sounds stored in dictionary mapping name to pygame.mixer.Sound object
 
 ### Input Handler
 
-Processes user input from mouse and keyboard.
+Processes user input from mouse and keyboard using Pygame events.
 
-```javascript
-class InputHandler {
-  constructor(canvas, onJump)
-  init()
-  handleClick(event)
-  handleKeyDown(event)
-  destroy()
-}
+```python
+from typing import Callable
+import pygame
+
+class InputHandler:
+    def __init__(self, on_jump: Callable[[], None]):
+        """Initialize input handler with jump callback."""
+        pass
+    
+    def handle_events(self, events: List[pygame.event.Event]) -> bool:
+        """Process Pygame events. Returns False if quit event received."""
+        pass
+    
+    def handle_click(self, event: pygame.event.Event) -> None:
+        """Handle mouse click event."""
+        pass
+    
+    def handle_key_down(self, event: pygame.event.Event) -> None:
+        """Handle key down event."""
+        pass
 ```
 
 **Input Mapping:**
-- Mouse click (anywhere on canvas) → Jump
-- Spacebar → Jump
-- Up arrow → Jump
-- Prevents key repeat for sustained presses
+- Mouse click (anywhere in window) → Jump
+- Spacebar (pygame.K_SPACE) → Jump
+- Up arrow (pygame.K_UP) → Jump
+- Prevents key repeat for sustained presses using key state tracking
 
 ### Score System
 
-Tracks current score and persists high score.
+Tracks current score and persists high score to JSON file.
 
-```javascript
-class ScoreSystem {
-  constructor()
-  incrementScore()
-  getScore()
-  getHighScore()
-  reset()
-  saveHighScore()
-  loadHighScore()
-}
+```python
+import json
+from pathlib import Path
+
+class ScoreSystem:
+    def __init__(self, save_file: str = "high_score.json"):
+        """Initialize score system with save file path."""
+        pass
+    
+    def increment_score(self) -> None:
+        """Increment current score by 1."""
+        pass
+    
+    def get_score(self) -> int:
+        """Get current score."""
+        pass
+    
+    def get_high_score(self) -> int:
+        """Get high score."""
+        pass
+    
+    def reset(self) -> None:
+        """Reset current score to 0."""
+        pass
+    
+    def save_high_score(self) -> None:
+        """Save high score to JSON file."""
+        pass
+    
+    def load_high_score(self) -> None:
+        """Load high score from JSON file."""
+        pass
 ```
 
 **Scoring Logic:**
 - Score increments by 1 when ghost passes through pipe gap
 - Each pipe tracks whether it has been scored
-- High score persisted to localStorage with key "flappyKiroHighScore"
+- High score persisted to JSON file with format: `{"high_score": <value>}`
+- Default save file location: `high_score.json` in current directory
 
 ## Data Models
 
 ### Game State
 
-```javascript
-{
-  state: GameState,           // Current game state
-  ghost: Ghost,               // Player character
-  pipes: Pipe[],             // Active pipe obstacles
-  score: number,             // Current score
-  highScore: number,         // Best score
-  frameCount: number,        // Frames since game start
-  lastTimestamp: number      // Last frame timestamp for delta calculation
-}
+```python
+from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class GameStateData:
+    """Game state data structure."""
+    state: GameState           # Current game state
+    ghost: Ghost               # Player character
+    pipes: List[Pipe]          # Active pipe obstacles
+    score: int                 # Current score
+    high_score: int            # Best score
+    frame_count: int           # Frames since game start
+    last_timestamp: float      # Last frame timestamp for delta calculation
 ```
 
 ### Ghost
 
-```javascript
-{
-  x: number,                 // X position (fixed at 100px from left)
-  y: number,                 // Y position (center of canvas initially)
-  velocityY: number,         // Vertical velocity
-  width: number,             // Sprite width
-  height: number,            // Sprite height
-  sprite: Image,             // Loaded sprite image
-  rotation: number           // Rotation angle in radians
-}
+```python
+from dataclasses import dataclass
+import pygame
+
+@dataclass
+class GhostData:
+    """Ghost character data structure."""
+    x: float                   # X position (fixed at 100px from left)
+    y: float                   # Y position (center of canvas initially)
+    velocity_y: float          # Vertical velocity
+    width: int                 # Sprite width
+    height: int                # Sprite height
+    sprite: pygame.Surface     # Loaded sprite surface
+    rotation: float            # Rotation angle in degrees
 ```
 
 ### Pipe
 
-```javascript
-{
-  x: number,                 // X position (starts at canvas width)
-  gapY: number,              // Y position of gap center
-  gapHeight: number,         // Height of navigable gap (150px)
-  width: number,             // Pipe width (60px)
-  canvasHeight: number,      // Reference to canvas height
-  scored: boolean            // Whether this pipe has been scored
-}
+```python
+from dataclasses import dataclass
+
+@dataclass
+class PipeData:
+    """Pipe obstacle data structure."""
+    x: float                   # X position (starts at canvas width)
+    gap_y: float               # Y position of gap center
+    gap_height: int            # Height of navigable gap (150px)
+    width: int                 # Pipe width (60px)
+    canvas_height: int         # Reference to canvas height
+    scored: bool               # Whether this pipe has been scored
 ```
 
 ### Bounds (for collision detection)
 
-```javascript
-{
-  x: number,                 // Left edge
-  y: number,                 // Top edge
-  width: number,             // Width
-  height: number             // Height
-}
+```python
+# Pygame provides pygame.Rect for bounding boxes
+# pygame.Rect(x, y, width, height)
 ```
 
 
@@ -382,7 +567,7 @@ A property is a characteristic or behavior that should hold true across all vali
 ### Asset Loading Failures
 
 **Ghost Sprite Loading:**
-- If ghosty.png fails to load, render a colored rectangle as fallback
+- If ghosty.png fails to load, render a colored rectangle as fallback using pygame.Surface
 - Log error to console for debugging
 - Game remains playable with fallback graphics
 
@@ -390,25 +575,27 @@ A property is a characteristic or behavior that should hold true across all vali
 - If sound files fail to load, continue game without audio
 - Log error to console
 - Do not block game initialization or execution
-- Gracefully handle browser autoplay policies by initializing audio on first user interaction
+- Gracefully handle pygame.mixer initialization failures
 
-### Browser Compatibility Issues
+### Pygame Compatibility Issues
 
-**Canvas Support:**
-- Check for canvas support on initialization
-- Display error message if canvas is not supported
-- Provide link to modern browser download
+**Pygame Initialization:**
+- Check for successful pygame.init() on startup
+- Display error message if Pygame fails to initialize
+- Provide instructions for installing Pygame
 
-**LocalStorage Failures:**
-- Wrap localStorage access in try-catch blocks
-- If localStorage is unavailable (private browsing), keep high score in memory only
+**File System Access:**
+- Wrap JSON file operations in try-catch blocks
+- If file system is unavailable or read-only, keep high score in memory only
 - Game continues normally without persistence
+- Create save file directory if it doesn't exist
 
 ### Runtime Errors
 
 **Frame Rate Issues:**
-- Use deltaTime for physics calculations to handle variable frame rates
-- Clamp deltaTime to maximum value to prevent physics explosions on lag spikes
+- Use delta_time for physics calculations to handle variable frame rates
+- Clamp delta_time to maximum value to prevent physics explosions on lag spikes
+- Use pygame.time.Clock.tick(60) to maintain consistent 60 FPS
 - Continue game loop even if individual frames take longer than expected
 
 **Invalid Game States:**
@@ -429,10 +616,10 @@ Together, these approaches provide comprehensive coverage where unit tests catch
 
 ### Property-Based Testing
 
-**Library:** fast-check (JavaScript property-based testing library)
+**Library:** Hypothesis (Python property-based testing library)
 
 **Configuration:**
-- Minimum 100 iterations per property test
+- Minimum 100 iterations per property test (configured with `@settings(max_examples=100)`)
 - Each test tagged with format: **Feature: flappy-kiro, Property {number}: {property_text}**
 - Each correctness property implemented by a single property-based test
 
@@ -447,22 +634,22 @@ Together, these approaches provide comprehensive coverage where unit tests catch
 
 ### Unit Testing
 
-**Library:** Jest (JavaScript testing framework)
+**Library:** pytest (Python testing framework)
 
 **Unit Test Coverage:**
 - State transitions (START → PLAYING → GAME_OVER)
 - Audio playback triggers (jump sound, game over sound)
-- LocalStorage persistence (save/load high score)
+- JSON file persistence (save/load high score)
 - Input event handling (mouse click, keyboard keys)
 - Asset loading error handling
 - Collision detection edge cases (exact boundary conditions)
 - Rendering function calls (verify correct methods invoked)
 
 **Test Organization:**
-- One test file per component/class
-- Group related tests using describe blocks
-- Use beforeEach for common setup
-- Mock external dependencies (canvas, audio, localStorage)
+- One test file per component/class (e.g., `test_ghost.py`, `test_pipe_manager.py`)
+- Use pytest fixtures for common setup
+- Mock external dependencies (Pygame surfaces, audio, file I/O)
+- Use `pytest.mark.parametrize` for testing multiple input combinations
 
 ### Integration Testing
 
@@ -473,25 +660,25 @@ Together, these approaches provide comprehensive coverage where unit tests catch
 - Pipes scroll smoothly across screen
 - Collision detection works accurately
 - Score increments when passing pipes
-- High score persists across page reloads
+- High score persists across game restarts
 - Game over screen displays correctly
 - Restart from game over works
 - Audio plays at appropriate times
-- Game works in Chrome, Firefox, Safari, Edge
-- Game handles window resize appropriately
+- Game runs on Windows, macOS, and Linux
+- Game handles window close events appropriately
 
 ### Test Data Generation
 
 **For Property-Based Tests:**
-- Ghost positions: Random Y coordinates within canvas bounds
-- Pipe positions: Random X coordinates and gap Y positions
-- Velocities: Random values within realistic ranges
-- Time deltas: Random frame times between 8ms and 33ms (30-120 FPS)
-- Scores: Random integers from 0 to 1000
+- Ghost positions: Random Y coordinates within canvas bounds (using `hypothesis.strategies.floats()`)
+- Pipe positions: Random X coordinates and gap Y positions (using `hypothesis.strategies.floats()`)
+- Velocities: Random values within realistic ranges (using `hypothesis.strategies.floats()`)
+- Time deltas: Random frame times between 8ms and 33ms (30-120 FPS) (using `hypothesis.strategies.floats()`)
+- Scores: Random integers from 0 to 1000 (using `hypothesis.strategies.integers()`)
 
 **Edge Cases to Cover:**
-- Ghost at exact boundary positions (y = 0, y = canvasHeight)
-- Pipes at exact scoring threshold (x + width = ghostX)
+- Ghost at exact boundary positions (y = 0, y = canvas_height)
+- Pipes at exact scoring threshold (x + width = ghost_x)
 - Zero velocity and maximum velocity
 - First frame after game start
 - Empty pipe array

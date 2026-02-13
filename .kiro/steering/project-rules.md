@@ -1,0 +1,1 @@
+command python yang dipakai adalah py bukan python atau python3.
